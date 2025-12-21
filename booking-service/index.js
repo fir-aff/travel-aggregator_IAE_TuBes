@@ -21,6 +21,28 @@ const typeDefs = gql`
   extend type Query {
     myBookings: [Booking]
   }
+  
+  type Flight {
+    id: ID!
+    airline: String
+    flightNumber: String
+    origin: String
+    destination: String
+    departureTime: String
+    arrivalTime: String
+    price: Float
+  }
+
+  extend type Query {
+    myBookings: [Booking]
+    
+    # Query untuk mencari tiket (Ini yang akan nembak API JMK AIR)
+    searchFlights(origin: String!, destination: String!, date: String): [Flight]
+  }
+
+  extend type Mutation {
+    createBooking(flightScheduleId: String!, passengerName: String!): Booking
+  }
 `;
 
 const resolvers = {
