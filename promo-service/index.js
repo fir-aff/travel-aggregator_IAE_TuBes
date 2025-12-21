@@ -1,17 +1,20 @@
 const { ApolloServer, gql } = require('apollo-server');
 const { buildSubgraphSchema } = require('@apollo/subgraph');
+const { connectDB } = require('./db');
+
+connectDB();
 
 const typeDefs = gql`
   type Promo {
     id: ID!
     code: String!
-    discount: Float!
-    isValid: Boolean!
+    discountAmount: Float
+    minTransaction: Float
+    isValid: Boolean
   }
 
   extend type Query {
-    promos: [Promo]
-    validatePromo(code: String!): Promo
+    checkPromo(code: String!): Promo
   }
 
   extend type Mutation {
@@ -21,11 +24,16 @@ const typeDefs = gql`
 
 const resolvers = {
   Query: {
-    promos: () => [{ id: "p1", code: "LIBURANASIK", discount: 0.1, isValid: true }],
-    validatePromo: (_, { code }) => ({ id: "p1", code, discount: 0.1, isValid: true })
+    checkPromo: (_, { code }) => {
+      // Mock logic: Jika kode "LIBURAN", valid.
+      if (code === "LIBURAN") {
+        return { id: "pr1", code, discountAmount: 50000, minTransaction: 100000, isValid: true };
+      }
+      return { id: "null", code, discountAmount: 0, minTransaction: 0, isValid: false };
+    }
   },
   Mutation: {
-    createPromo: (_, { code, discount }) => ({ id: "new-p", code, discount, isValid: true })
+    createPromo: (_, args) => ({ id: "new", ...args, isValid: true })
   }
 };
 

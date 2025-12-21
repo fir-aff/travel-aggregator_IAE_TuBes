@@ -1,22 +1,43 @@
 const { ApolloServer, gql } = require('apollo-server');
 const { buildSubgraphSchema } = require('@apollo/subgraph');
+const { connectDB } = require('./db');
+
+connectDB();
 
 const typeDefs = gql`
-  type Transaction {
+  type Payment @key(fields: "id") {
     id: ID!
     bookingId: ID!
     amount: Float!
-    status: String!
+    method: String
+    status: String! # PENDING, SUCCESS, FAILED
   }
 
   extend type Query {
-    getTransaction(bookingId: ID!): Transaction
+    payment(id: ID!): Payment
+    paymentByBookingId(bookingId: ID!): Payment
+  }
+
+  extend type Mutation {
+    createPayment(bookingId: ID!, amount: Float!, method: String!): Payment
   }
 `;
 
 const resolvers = {
   Query: {
-    getTransaction: (_, { bookingId }) => ({ id: "t1", bookingId, amount: 500000, status: "SUCCESS" })
+    payment: (_, { id }) => ({ id, bookingId: "b1", amount: 500000, method: "BCA", status: "SUCCESS" }),
+    paymentByBookingId: (_, { bookingId }) => ({ id: "p1", bookingId, amount: 500000, method: "BCA", status: "SUCCESS" })
+  },
+  Mutation: {
+    createPayment: (_, { bookingId, amount, method }) => {
+      // Logic save DB here
+      return { id: "new-pay-id", bookingId, amount, method, status: "PENDING" };
+    }
+  },
+  Payment: {
+    __resolveReference(ref) {
+      return { id: ref.id, bookingId: "b1", amount: 500000, status: "SUCCESS" };
+    }
   }
 };
 

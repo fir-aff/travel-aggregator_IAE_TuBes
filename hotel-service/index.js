@@ -1,32 +1,33 @@
 const { ApolloServer, gql } = require('apollo-server');
 const { buildSubgraphSchema } = require('@apollo/subgraph');
+const connectDB = require('./db'); // Import koneksi MongoDB
 
+// --- BAGIAN SCHEMA HOTEL ---
 const typeDefs = gql`
-  type Hotel {
+  type Hotel @key(fields: "id") {
     id: ID!
-    name: String!
-    location: String!
-    rooms: [Room]
+    name: String
+    location: String
   }
-
-  type Room {
-    id: ID!
-    type: String!
-    price: Float!
-  }
-
   extend type Query {
     hotels: [Hotel]
-    hotel(id: ID!): Hotel
   }
 `;
 
 const resolvers = {
   Query: {
-    hotels: () => [{ id: "h1", name: "Hotel Transylvania", location: "Bali", rooms: [] }],
-    hotel: (_, { id }) => ({ id, name: "Hotel Test", location: "Jakarta", rooms: [] })
+    hotels: () => [{ id: "h1", name: "Hotel Contoh", location: "Bali" }],
+  },
+  Hotel: {
+    __resolveReference(ref) {
+      return { id: ref.id };
+    }
   }
 };
+// ---------------------------
+
+// Connect ke MongoDB
+connectDB();
 
 const server = new ApolloServer({
   schema: buildSubgraphSchema({ typeDefs, resolvers })
