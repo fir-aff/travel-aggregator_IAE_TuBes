@@ -1,0 +1,102 @@
+version: '3.8'
+
+services:
+  # --- GATEWAY ---
+  graphql-gateway:
+    build: ./graphql-gateway
+    ports:
+      - "4000:4000"
+    networks:
+      - travel-network
+    depends_on:
+      - membership-service
+      - hotel-service
+      - booking-service
+      - payment-service
+      - promo-service
+
+  # --- MEMBERSHIP SERVICE ---
+  membership-service:
+    build: ./membership-service
+    environment:
+      - DATABASE_URL=postgres://user:pass@membership-db:5432/membership_db
+    networks:
+      - travel-network
+    depends_on:
+      - membership-db
+    ports:
+      - "4001:4000"
+
+  membership-db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=membership_db
+    networks:
+      - travel-network
+
+  # --- HOTEL SERVICE ---
+  hotel-service:
+    build: ./hotel-service
+    networks:
+      - travel-network
+    depends_on:
+      - hotel-db
+    ports:
+      - "4002:4000"
+
+  hotel-db:
+    image: mongo:6
+    networks:
+      - travel-network
+
+  # --- BOOKING SERVICE (Integrasi JMK69) ---
+  booking-service:
+    build: ./booking-service
+    networks:
+      - travel-network
+    depends_on:
+      - booking-db
+    ports:
+      - "4003:4000"
+
+  booking-db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=booking_db
+    networks:
+      - travel-network
+
+  # --- PAYMENT SERVICE ---
+  payment-service:
+    build: ./payment-service
+    networks:
+      - travel-network
+    depends_on:
+      - payment-db
+    ports:
+      - "4004:4000"
+
+  payment-db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=payment_db
+    networks:
+      - travel-network
+
+  # --- PROMO SERVICE ---
+  promo-service:
+    build: ./promo-service
+    networks:
+      - travel-network
+    ports:
+      - "4005:4000"
+
+networks:
+  travel-network:
+    driver: bridge
